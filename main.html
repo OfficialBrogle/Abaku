@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Abaku</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap');
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; font-family:'Baloo 2',sans-serif; }
+  body { margin:0; background:#FFF4E0; color:#3A3A3A; }
+  .screen { display:none; padding:14px; min-height:100vh; }
+  .screen.active { display:block; }
+  h1 { text-align:center; color:#D20014; }
+  .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:14px; box-shadow:0 4px 0 rgba(0,0,0,0.08); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { background:#F0F4FF; border:3px solid transparent; border-radius:999px; padding:10px 18px; cursor:pointer; font-weight:700; }
+  .pill.selected { border-color:#208684; background:#DFF9F7; }
+  input[type=text] { padding:8px 12px; border-radius:10px; border:2px solid #F0F4FF; font-size:1rem; font-family:inherit; width:100%; }
+  button.main { background:#D20014; color:#fff; border:none; border-radius:16px; padding:14px 20px; font-size:1.1rem; font-weight:800; cursor:pointer; }
+  button.secondary { background:#208684; color:#fff; border:none; border-radius:14px; padding:10px 16px; font-weight:700; cursor:pointer; }
+  button.ghost { background:#F0F4FF; color:#3A3A3A; border:none; border-radius:14px; padding:10px 16px; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:0.5; cursor:default; }
+
+  #gameTop { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px; }
+  #scoreBoard { displayflex; gap:14px; font-weight:800; }
+  .score-chip { background:#F0F4FF; border-radius:12px; padding:6px 14px; }
+  .score-chip.active { background:#FFD166; }
+  #timerBarWrap { background:#F0F4FF; border-radius:999px; height:10px; overflow:hidden; margin-bottom:10px; }
+  #timerBar { background:#208684; height:100%; width:100%; transition:width 1s linear; }
+  #timerBar.warning { background:#D20014; }
+
+  #boardWrap { overflow:auto; max-width:100%; margin-bottom:12px; -webkit-overflow-scrolling:touch; }
+  #board { display:grid; gap:2px; background:#ddd; border-radius:8px; padding:4px; width:max-content; margin:0 auto; }
+  .cell { width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; border-radius:4px; background:#fff; color:#aaa; position:relative; }
+  .cell.bonus-k2 { background:#A7C7E7; color:#fff; } /* modrá 2x kámen */
+  .cell.bonus-k3 { background:#5AC8C0; color:#fff; } /* tyrkys 3x kámen */
+  .cell.bonus-p2 { background:#B6E3B0; color:#fff; } /* světle zelená 2x příklad */
+  .cell.bonus-p3 { background:#3E9B4F; color:#fff; } /* tmavě zelená 3x příklad */
+  .cell.start { background:#FFD166; color:#fff; }
+  .cell.filled { background:#4A6FA5; color:#fff; font-size:1rem; cursor:default; }
+  .cell.filled.new-tile { background:#D20014; }
+  .cell.empty-slot { background:#fff; border:1px dashed #ccc; }
+  .cell.highlight { outline:2px solid #D20014; }
+
+  #rackWrap { background:#fff; border-radius:18px; padding:12px; box-shadow:0 4px 0 rgba(0,0,0,0.08); margin-bottom:10px; }
+  #rack { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; min-height:56px; }
+  .tile { width:46px; height:46px; background:#FFD166; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; cursor:pointer; box-shadow:0 3px 0 #D9A441; color:#3A3A3A; }
+  .tile.selected { background:#D20014; color:#fff; box-shadow:0 3px 0 #8F000F; transform:translateY(2px); }
+  .tile.wild { background:linear-gradient(135deg,#FFD166,#FF6B6B); }
+
+  #actionBar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  #messageBar { text-align:center; font-weight:700; min-height:24px; color:#D20014; margin-bottom:6px; }
+  #foundEquations { text-align:center; font-size:0.9rem; color:#208684; font-weight:700; min-height:20px; }
+
+  #avatarPicker { display:flex; gap:10px; flex-wrap:wrap; }
+  .avatar-chip { font-size:2rem; padding:8px; border-radius:12px; background:#F0F4FF; cursor:pointer; }
+  .avatar-chip.selected { background:#DFF9F7; outline:2px solid #208684; }
+
+  .wordlog { max-height:160px; overflow-y:auto; font-size:0.85rem; }
+  .wordlog .entry { padding:4px 0; border-bottom:1px solid #F0F4FF; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SETUP -->
+  <div id="screen-setup" class="screen active">
+    <h1>🔢 Abaku</h1>
+
+    <div class="card">
+      <h3>Hráč 1 - jméno</h3>
+      <input type="text" id="p1name" placeholder="Jméno hráče 1" value="Hráč 1">
+      <h3 style="margin-top:10px;">Avatar hráče 1</h3>
+      <div class="avatarPicker" id="p1avatars"></div>
+    </div>
+
+    <div class="card">
+      <h3>Hráč 2 - jméno</h3>
+      <input type="text" id="p2name" placeholder="Jméno hráče 2" value="Hráč 2">
+      <h3 style="margin-top:10px;">Avatar hráče 2</h3>
+      <div class="avatarPicker" id="p2avatars"></div>
+    </div>
+
+    <div class="card">
+      <h3>Počet kamenů</h3>
+      <div class="row" id="tileCountGroup">
+        <div class="pill selected" data-n="50">50 kamenů (9×9)</div>
+        <div class="pill" data-n="73">73 kamenů (11×11)</div>
+        <div class="pill" data-n="110">110 kamenů (13×13)</div>
+        <div class="pill" data-n="121">121 kamenů (15×15)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Čas na tah</h3>
+      <div class="row" id="timeGroup">
+        <div class="pill" data-s="30">30 s</div>
+        <div class="pill selected" data-s="60">60 s</div>
+        <div class="pill" data-s="90">90 s</div>
+        <div class="pill" data-s="0">Bez limitu</div>
+      </div>
+    </div>
+
+    <button class="main" id="startGameBtn" style="width:100%;">▶️ Spustit hru</button>
+    <p style="text-align:center;color:#888;font-size:0.85rem;">Hot-seat verze: hráči se u jednoho zařízení střídají.</p>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div id="gameTop">
+      <div id="scoreBoard"></div>
+      <div style="text-align:right;">
+        <div id="turnIndicator" style="font-weight:800;color:#208684;"></div>
+        <div id="timerText" style="font-size:0.85rem;color:#888;"></div>
+      </div>
+    </div>
+    <div id="timerBarWrap"><div id="timerBar"></div></div>
+
+    <div id="messageBar"></div>
+    <div id="foundEquations"></div>
+
+    <div id="boardWrap"><div id="board"></div></div>
+
+    <div id="rackWrap">
+      <div id="rack"></div>
+    </div>
+
+    <div id="actionBar">
+      <button class="secondary" id="confirmMoveBtn">✅ Potvrdit tah</button>
+      <button class="ghost" id="exchangeBtn">🔄 Vyměnit kameny</button>
+      <button class="ghost" id="passBtn">⏭️ Vynechat tah</button>
+      <button class="ghost" id="clearMoveBtn">↩️ Zrušit umístění</button>
+    </div>
+    <div style="text-align:center;color:#888;font-size:0.8rem;">
+      Kameny v pytlíku: <span id="bagCount">0</span>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <h1>🏆 Konec hry!</h1>
+    <div class="card">
+      <h3 id="winnerText"></h3>
+      <div id="finalScores"></div>
+    </div>
+    <div class="card">
+      <h3>Historie příkladů</h3>
+      <div class="wordlog" id="historyLog"></div>
+    </div>
+    <button class="main" id="newGameBtn" style="width:100%;">🔁 Nová hra</button>
+  </div>
+
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const ANIMALS = ["🦟 Blecha","🐜 Mravenec","🐝 Včela","🪱 Žížala","🐁 Myš","🦎 Ještěrka","🦔 Krtek","🐿️ Veverka","🐸 Žába","🐀 Potkan","🦔 Ježek","🐇 Králík","🐱 Kočka","🦊 Liška","🐔 Slepice","🦆 Kachna","🐶 Pes","🐐 Kozel","🐑 Ovce","🐺 Vlk","🐷 Prase","🦌 Srnec","🦌 Jelen","🐴 Kůň","🦁 Lev","🐻 Medvěd","🐄 Kráva","🦒 Žirafa","🐘 Slon","🐋 Plejtvák obrovský"];
+
+const BOARD_SIZES = { 50:9, 73:11, 110:13, 121:15 };
+const WILD_THRESHOLDS = { 50:3, 73:4, 110:7, 121:8 };
+const RACK_SIZE = 7;
+
+/* ===================== STATE ===================== */
+let state = {
+  players: [
+    { name:"Hráč 1", avatarIdx:0, score:0, rack:[], zerosDrawn:0 },
+    { name:"Hráč 2", avatarIdx:1, score:0, rack:[], zerosDrawn:0 }
+  ],
+  tileCount:50,
+  boardSize:9,
+  timeLimit:60,
+  bag:[],
+  board:{}, // key "r,c" -> {value, isWild, wildValue, playerIdx, bonusUsed}
+  currentPlayer:0,
+  pendingTiles:[], // tiles placed this turn, not yet confirmed: {r,c,value,fromRackIdx,isWild}
+  selectedRackIdx:null,
+  bonusMap:{},
+  timerInterval:null,
+  timeLeft:60,
+  passStreak:0,
+  history:[],
+  gameOver:false
+};
+
+/* ===================== AVATAR UI ===================== */
+function renderAvatarPicker(containerId, playerIdx){
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  // Show first 8 animals for initial pick (unlocked ones expand with level later)
+  for (let i=0;i<8;i++){
+    const chip = document.createElement('div');
+    chip.className = 'avatar-chip' + (state.players[playerIdx].avatarIdx===i ? ' selected':'');
+    chip.textContent = ANIMALS[i].split(' ')[0];
+    chip.onclick = () => {
+      state.players[playerIdx].avatarIdx = i;
+      renderAvatarPicker(containerId, playerIdx);
+    };
+    el.appendChild(chip);
+  }
+}
+document.getElementById('p1avatars')?.classList; // noop safeguard
+
+/* ===================== SETUP SCREEN LOGIC ===================== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.querySelectorAll('#tileCountGroup .pill').forEach(p=>{
+  p.onclick = () => {
+    document.querySelectorAll('#tileCountGroup .pill').forEach(x=>x.classList.remove('selected'));
+    p.classList.add('selected');
+    state.tileCount = parseInt(p.dataset.n);
+  };
+});
+document.querySelectorAll('#timeGroup .pill').forEach(p=>{
+  p.onclick = () => {
+    document.querySelectorAll('#timeGroup .pill').forEach(x=>x.classList.remove('selected'));
+    p.classList.add('selected');
+    state.timeLimit = parseInt(p.dataset.s);
+  };
+});
+
+function initAvatarPickers(){
+  const makeEl = (container, idx) => {
+    container.className = 'avatarPicker';
+    container.innerHTML = '';
+    for (let i=0;i<8;i++){
+      const chip = document.createElement('div');
+      chip.className = 'avatar-chip' + (state.players[idx].avatarIdx===i?' selected':'');
+      chip.textContent = ANIMALS[i].split(' ')[0];
+      chip.onclick = () => { state.players[idx].avatarIdx = i; initAvatarPickers(); };
+      container.appendChild(chip);
+    }
+  };
+  makeEl(document.getElementById('p1avatars'), 0);
+  makeEl(document.getElementById('p2avatars'), 1);
+}
+initAvatarPickers();
+
+document.getElementById('startGameBtn').onclick = () => {
+  state.players[0].name = document.getElementById('p1name').value || 'Hráč 1';
+  state.players[1].name = document.getElementById('p2name').value || 'Hráč 2';
+  state.players[0].score = 0; state.players[1].score = 0;
+  state.players[0].zerosDrawn = 0; state.players[1].zerosDrawn = 0;
+  state.boardSize = BOARD_SIZES[state.tileCount];
+  state.currentPlayer = 0;
+  state.pendingTiles = [];
+  state.board = {};
+  state.history = [];
+  state.passStreak = 0;
+  state.gameOver = false;
+  generateBag();
+  generateBonusMap();
+  state.players[0].rack = drawTiles(RACK_SIZE, 0);
+  state.players[1].rack = drawTiles(RACK_SIZE, 1);
+  showScreen('screen-game');
+  renderGame();
+  startTimer();
+};
+
+/* ===================== BAG GENERATION ===================== */
+function generateBag(){
+  // Weighted distribution: more low numbers, fewer high numbers, some zeros
+  const weights = {1:6,2:6,3:5,4:5,5:4,6:4,7:3,8:3,9:3,0:3};
+  let bag = [];
+  const totalWeightUnits = Object.values(weights).reduce((a,b)=>a+b,0);
+  const scale = state.tileCount / totalWeightUnits;
+  Object.entries(weights).forEach(([val,w])=>{
+    const count = Math.max(1, Math.round(w*scale));
+    for (let i=0;i<count;i++) bag.push(parseInt(val));
+  });
+  // trim or pad to exact tileCount
+  while (bag.length > state.tileCount) bag.pop();
+  while (bag.length < state.tileCount) bag.push(Math.floor(Math.random()*9)+1);
+  // shuffle
+  for (let i=bag.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [bag[i],bag[j]]=[bag[j],bag[i]];
+  }
+  state.bag = bag;
+}
+
+function drawTiles(n, playerIdx){
+  const drawn = [];
+  for (let i=0;i<n;i++){
+    if (state.bag.length===0) break;
+    let val = state.bag.pop();
+    let isWild = false;
+    if (val===0){
+      state.players[playerIdx].zerosDrawn++;
+      const threshold = WILD_THRESHOLDS[state.tileCount];
+      if (state.players[playerIdx].zerosDrawn >= threshold) isWild = true;
+    }
+    drawn.push({ value: isWild ? null : val, isWild, wildValue: null, id: Math.random().toString(36).slice(2) });
+  }
+  return drawn;
+}
+
+/* ===================== BONUS MAP ===================== */
+function generateBonusMap(){
+  state.bonusMap = {};
+  const size = state.boardSize;
+  const center = Math.floor(size/2);
+  state.bonusMap[`${center},${center}`] = 'start';
+  // Systematic symmetric pattern based on distance from center
+  for (let r=0;r<size;r++){
+    for (let c=0;c<size;c++){
+      if (r===center && c===center) continue;
+      const dr = Math.abs(r-center), dc = Math.abs(c-center);
+      const dist = dr+dc;
+      const mod = (r+c) % 7;
+      if (dist>0 && dist % 4===0 && mod===0) state.bonusMap[`${r},${c}`]='k3';
+      else if (dist>0 && dist % 3===0 && mod===1) state.bonusMap[`${r},${c}`]='p3';
+      else if (dist>0 && dist % 2===0 && mod===3) state.bonusMap[`${r},${c}`]='k2';
+      else if (dist>0 && dist % 3===1 && mod===5) state.bonusMap[`${r},${c}`]='p2';
+    }
+  }
+}
