@@ -324,16 +324,53 @@ function renderGame(){
   document.getElementById('turnIndicator').textContent = 'Na tahu: ' + state.players[state.currentPlayer].name;
 }
 
-function renderScoreboard(){
-  const el = document.getElementById('scoreBoard');
-  el.innerHTML = '';
-  state.players.forEach((p, idx) => {
-    const chip = document.createElement('div');
-    chip.className = 'score-chip' + (idx === state.currentPlayer ? ' active' : '');
-    chip.textContent = ANIMALS[p.avatarIdx].split(' ')[0] + ' ' + p.name + ': ' + p.score;
-    el.appendChild(chip);
-  });
+function renderBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  board.style.gridTemplateColumns = `repeat(${state.boardSize}, 38px)`;
+  for (let r = 0; r < state.boardSize; r++){
+    for (let c = 0; c < state.boardSize; c++){
+      const key = `${r},${c}`;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      const bonus = state.bonusMap[key];
+      if (bonus === 'start') { cell.classList.add('start'); cell.textContent = '★'; }
+      else if (bonus === 'k2') { cell.classList.add('bonus-k2'); cell.textContent = '2×k'; }
+      else if (bonus === 'k3') { cell.classList.add('bonus-k3'); cell.textContent = '3×k'; }
+      else if (bonus === 'p2') { cell.classList.add('bonus-p2'); cell.textContent = '2×p'; }
+      else if (bonus === 'p3') { cell.classList.add('bonus-p3'); cell.textContent = '3×p'; }
+
+      const placed = state.board[key];
+      const pending = state.pendingTiles.find(t => t.r === r && t.c === c);
+
+      if (placed){
+        cell.classList.add('filled');
+        cell.textContent = placed.isWild ? placed.wildValue : placed.value;
+      } else if (pending){
+        cell.classList.add('filled', 'new-tile');
+        cell.textContent = pending.isWild ? (pending.wildValue ?? '?') : pending.value;
+        cell.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          const idx = state.pendingTiles.findIndex(t => t.r === r && t.c === c);
+          if (idx === -1) return;
+          const t = state.pendingTiles[idx];
+          startDrag(e, {
+            type:'board', pendingIndex: idx,
+            value: t.isWild ? t.wildValue : t.value,
+            isWild: t.isWild, wildValue: t.wildValue
+          });
+        });
+      } else {
+        cell.classList.add('empty-slot');
+      }
+      board.appendChild(cell);
+    }
+  }
 }
+
 
 
 function renderRack(){
