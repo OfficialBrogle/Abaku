@@ -335,42 +335,36 @@ function renderScoreboard(){
   });
 }
 
-function renderBoard(){
-  const board = document.getElementById('board');
-  board.innerHTML = '';
-  board.style.gridTemplateColumns = `repeat(${state.boardSize}, 38px)`;
-  for (let r = 0; r < state.boardSize; r++){
-    for (let c = 0; c < state.boardSize; c++){
-      const key = `${r},${c}`;
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      cell.dataset.r = r;
-      cell.dataset.c = c;
-
-      const bonus = state.bonusMap[key];
-      if (bonus === 'start') { cell.classList.add('start'); cell.textContent = '★'; }
-      else if (bonus === 'k2') { cell.classList.add('bonus-k2'); cell.textContent = '2×k'; }
-      else if (bonus === 'k3') { cell.classList.add('bonus-k3'); cell.textContent = '3×k'; }
-      else if (bonus === 'p2') { cell.classList.add('bonus-p2'); cell.textContent = '2×p'; }
-      else if (bonus === 'p3') { cell.classList.add('bonus-p3'); cell.textContent = '3×p'; }
-
-      const placed = state.board[key];
-      const pending = state.pendingTiles.find(t => t.r === r && t.c === c);
-
-      if (placed){
-        cell.classList.add('filled');
-        cell.textContent = placed.isWild ? placed.wildValue : placed.value;
-      } else if (pending){
-        cell.classList.add('filled', 'new-tile');
-        cell.textContent = pending.isWild ? (pending.wildValue ?? '?') : pending.value;
-      } else {
-        cell.classList.add('empty-slot');
-        cell.onclick = () => onCellClick(r, c);
-      }
-      board.appendChild(cell);
+function renderRack(){
+  const rack = document.getElementById('rack');
+  rack.innerHTML = '';
+  const player = state.players[state.currentPlayer];
+  player.rack.forEach((tile, idx) => {
+    if (state.pendingTiles.find(t => t.fromRackIdx === idx)) return;
+    const el = document.createElement('div');
+    el.className = 'tile' + (tile.isWild ? ' wild' : '');
+    el.textContent = tile.isWild ? (tile.wildValue !== null ? tile.wildValue : '★') : tile.value;
+    el.addEventListener('pointerdown', (e) => {
+      startDrag(e, {
+        type:'rack', rackIdx: idx,
+        value: tile.isWild ? tile.wildValue : tile.value,
+        isWild: tile.isWild, wildValue: tile.wildValue
+      });
+    });
+    if (tile.isWild){
+      el.ondblclick = () => {
+        const val = prompt('Jakou číslici (0-9) představuje žolík?');
+        const num = parseInt(val);
+        if (!isNaN(num) && num >= 0 && num <= 9){
+          tile.wildValue = num;
+          renderRack();
+        }
+      };
     }
-  }
+    rack.appendChild(el);
+  });
 }
+
 
 function renderRack(){
   const rack = document.getElementById('rack');
