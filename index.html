@@ -22,7 +22,7 @@
   button:disabled { opacity:0.5; cursor:default; }
 
   #gameTop { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px; }
-  #scoreBoard { displayflex; gap:14px; font-weight:800; }
+  #scoreBoard { display:flex; gap:14px; font-weight:800; flex-wrap:wrap; }
   .score-chip { background:#F0F4FF; border-radius:12px; padding:6px 14px; }
   .score-chip.active { background:#FFD166; }
   #timerBarWrap { background:#F0F4FF; border-radius:999px; height:10px; overflow:hidden; margin-bottom:10px; }
@@ -32,14 +32,14 @@
   #boardWrap { overflow:auto; max-width:100%; margin-bottom:12px; -webkit-overflow-scrolling:touch; }
   #board { display:grid; gap:2px; background:#ddd; border-radius:8px; padding:4px; width:max-content; margin:0 auto; }
   .cell { width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; border-radius:4px; background:#fff; color:#aaa; position:relative; }
-  .cell.bonus-k2 { background:#A7C7E7; color:#fff; } /* modrá 2x kámen */
-  .cell.bonus-k3 { background:#5AC8C0; color:#fff; } /* tyrkys 3x kámen */
-  .cell.bonus-p2 { background:#B6E3B0; color:#fff; } /* světle zelená 2x příklad */
-  .cell.bonus-p3 { background:#3E9B4F; color:#fff; } /* tmavě zelená 3x příklad */
+  .cell.bonus-k2 { background:#A7C7E7; color:#fff; }
+  .cell.bonus-k3 { background:#5AC8C0; color:#fff; }
+  .cell.bonus-p2 { background:#B6E3B0; color:#fff; }
+  .cell.bonus-p3 { background:#3E9B4F; color:#fff; }
   .cell.start { background:#FFD166; color:#fff; }
   .cell.filled { background:#4A6FA5; color:#fff; font-size:1rem; cursor:default; }
   .cell.filled.new-tile { background:#D20014; }
-  .cell.empty-slot { background:#fff; border:1px dashed #ccc; }
+  .cell.empty-slot { background:#fff; border:1px dashed #ccc; cursor:pointer; }
   .cell.highlight { outline:2px solid #D20014; }
 
   #rackWrap { background:#fff; border-radius:18px; padding:12px; box-shadow:0 4px 0 rgba(0,0,0,0.08); margin-bottom:10px; }
@@ -52,7 +52,7 @@
   #messageBar { text-align:center; font-weight:700; min-height:24px; color:#D20014; margin-bottom:6px; }
   #foundEquations { text-align:center; font-size:0.9rem; color:#208684; font-weight:700; min-height:20px; }
 
-  #avatarPicker { display:flex; gap:10px; flex-wrap:wrap; }
+  .avatarPicker { display:flex; gap:10px; flex-wrap:wrap; }
   .avatar-chip { font-size:2rem; padding:8px; border-radius:12px; background:#F0F4FF; cursor:pointer; }
   .avatar-chip.selected { background:#DFF9F7; outline:2px solid #208684; }
 
@@ -170,9 +170,9 @@ let state = {
   boardSize:9,
   timeLimit:60,
   bag:[],
-  board:{}, // key "r,c" -> {value, isWild, wildValue, playerIdx, bonusUsed}
+  board:{},
   currentPlayer:0,
-  pendingTiles:[], // tiles placed this turn, not yet confirmed: {r,c,value,fromRackIdx,isWild}
+  pendingTiles:[],
   selectedRackIdx:null,
   bonusMap:{},
   timerInterval:null,
@@ -181,24 +181,6 @@ let state = {
   history:[],
   gameOver:false
 };
-
-/* ===================== AVATAR UI ===================== */
-function renderAvatarPicker(containerId, playerIdx){
-  const el = document.getElementById(containerId);
-  el.innerHTML = "";
-  // Show first 8 animals for initial pick (unlocked ones expand with level later)
-  for (let i=0;i<8;i++){
-    const chip = document.createElement('div');
-    chip.className = 'avatar-chip' + (state.players[playerIdx].avatarIdx===i ? ' selected':'');
-    chip.textContent = ANIMALS[i].split(' ')[0];
-    chip.onclick = () => {
-      state.players[playerIdx].avatarIdx = i;
-      renderAvatarPicker(containerId, playerIdx);
-    };
-    el.appendChild(chip);
-  }
-}
-document.getElementById('p1avatars')?.classList; // noop safeguard
 
 /* ===================== SETUP SCREEN LOGIC ===================== */
 function showScreen(id){
@@ -223,7 +205,6 @@ document.querySelectorAll('#timeGroup .pill').forEach(p=>{
 
 function initAvatarPickers(){
   const makeEl = (container, idx) => {
-    container.className = 'avatarPicker';
     container.innerHTML = '';
     for (let i=0;i<8;i++){
       const chip = document.createElement('div');
@@ -261,7 +242,6 @@ document.getElementById('startGameBtn').onclick = () => {
 
 /* ===================== BAG GENERATION ===================== */
 function generateBag(){
-  // Weighted distribution: more low numbers, fewer high numbers, some zeros
   const weights = {1:6,2:6,3:5,4:5,5:4,6:4,7:3,8:3,9:3,0:3};
   let bag = [];
   const totalWeightUnits = Object.values(weights).reduce((a,b)=>a+b,0);
@@ -270,10 +250,8 @@ function generateBag(){
     const count = Math.max(1, Math.round(w*scale));
     for (let i=0;i<count;i++) bag.push(parseInt(val));
   });
-  // trim or pad to exact tileCount
   while (bag.length > state.tileCount) bag.pop();
   while (bag.length < state.tileCount) bag.push(Math.floor(Math.random()*9)+1);
-  // shuffle
   for (let i=bag.length-1;i>0;i--){
     const j = Math.floor(Math.random()*(i+1));
     [bag[i],bag[j]]=[bag[j],bag[i]];
@@ -303,7 +281,6 @@ function generateBonusMap(){
   const size = state.boardSize;
   const center = Math.floor(size/2);
   state.bonusMap[`${center},${center}`] = 'start';
-  // Systematic symmetric pattern based on distance from center
   for (let r=0;r<size;r++){
     for (let c=0;c<size;c++){
       if (r===center && c===center) continue;
@@ -317,3 +294,497 @@ function generateBonusMap(){
     }
   }
 }
+/* ===================== RENDER GAME ===================== */
+function renderGame(){
+  renderScoreboard();
+  renderBoard();
+  renderRack();
+  document.getElementById('bagCount').textContent = state.bag.length;
+  document.getElementById('turnIndicator').textContent = 'Na tahu: ' + state.players[state.currentPlayer].name;
+}
+
+function renderScoreboard(){
+  const el = document.getElementById('scoreBoard');
+  el.innerHTML = '';
+  state.players.forEach((p, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'score-chip' + (idx === state.currentPlayer ? ' active' : '');
+    chip.textContent = ANIMALS[p.avatarIdx].split(' ')[0] + ' ' + p.name + ': ' + p.score;
+    el.appendChild(chip);
+  });
+}
+
+function renderBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  board.style.gridTemplateColumns = `repeat(${state.boardSize}, 38px)`;
+  for (let r = 0; r < state.boardSize; r++){
+    for (let c = 0; c < state.boardSize; c++){
+      const key = `${r},${c}`;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      const bonus = state.bonusMap[key];
+      if (bonus === 'start') { cell.classList.add('start'); cell.textContent = '★'; }
+      else if (bonus === 'k2') { cell.classList.add('bonus-k2'); cell.textContent = '2×k'; }
+      else if (bonus === 'k3') { cell.classList.add('bonus-k3'); cell.textContent = '3×k'; }
+      else if (bonus === 'p2') { cell.classList.add('bonus-p2'); cell.textContent = '2×p'; }
+      else if (bonus === 'p3') { cell.classList.add('bonus-p3'); cell.textContent = '3×p'; }
+
+      const placed = state.board[key];
+      const pending = state.pendingTiles.find(t => t.r === r && t.c === c);
+
+      if (placed){
+        cell.classList.add('filled');
+        cell.textContent = placed.isWild ? placed.wildValue : placed.value;
+      } else if (pending){
+        cell.classList.add('filled', 'new-tile');
+        cell.textContent = pending.isWild ? (pending.wildValue ?? '?') : pending.value;
+      } else {
+        cell.classList.add('empty-slot');
+        cell.onclick = () => onCellClick(r, c);
+      }
+      board.appendChild(cell);
+    }
+  }
+}
+
+function renderRack(){
+  const rack = document.getElementById('rack');
+  rack.innerHTML = '';
+  const player = state.players[state.currentPlayer];
+  player.rack.forEach((tile, idx) => {
+    if (state.pendingTiles.find(t => t.fromRackIdx === idx)) return;
+    const el = document.createElement('div');
+    el.className = 'tile' + (tile.isWild ? ' wild' : '') + (state.selectedRackIdx === idx ? ' selected' : '');
+    el.textContent = tile.isWild ? (tile.wildValue !== null ? tile.wildValue : '★') : tile.value;
+    el.onclick = () => onTileClick(idx);
+    if (tile.isWild){
+      el.ondblclick = () => {
+        const val = prompt('Jakou číslici (0-9) představuje žolík?');
+        const num = parseInt(val);
+        if (!isNaN(num) && num >= 0 && num <= 9){
+          tile.wildValue = num;
+          renderRack();
+        }
+      };
+    }
+    rack.appendChild(el);
+  });
+}
+
+/* ===================== TILE / CELL INTERACTION ===================== */
+function onTileClick(idx){
+  if (state.gameOver) return;
+  state.selectedRackIdx = (state.selectedRackIdx === idx) ? null : idx;
+  renderRack();
+}
+
+function onCellClick(r, c){
+  if (state.gameOver) return;
+  if (state.selectedRackIdx === null){
+    setMessage('Nejdřív vyber kámen ze zásobníku dole.');
+    return;
+  }
+  const player = state.players[state.currentPlayer];
+  const tile = player.rack[state.selectedRackIdx];
+  if (!tile) return;
+  if (tile.isWild && (tile.wildValue === null || tile.wildValue === undefined)){
+    setMessage('Nejdřív dvojklikem na žolíka nastav, jakou číslici představuje.');
+    return;
+  }
+
+  if (state.pendingTiles.length > 0){
+    const firstR = state.pendingTiles[0].r, firstC = state.pendingTiles[0].c;
+    const allSameRow = state.pendingTiles.every(t => t.r === firstR);
+    const allSameCol = state.pendingTiles.every(t => t.c === firstC);
+    if (allSameRow && r !== firstR){
+      setMessage('Všechny kameny v tahu musí být ve stejné řadě nebo sloupci.');
+      return;
+    }
+    if (allSameCol && c !== firstC && !allSameRow){
+      setMessage('Všechny kameny v tahu musí být ve stejné řadě nebo sloupci.');
+      return;
+    }
+  }
+
+  const key = `${r},${c}`;
+  if (state.board[key] || state.pendingTiles.find(t => t.r === r && t.c === c)){
+    setMessage('Toto pole je už obsazené.');
+    return;
+  }
+
+  state.pendingTiles.push({
+    r, c,
+    value: tile.isWild ? tile.wildValue : tile.value,
+    isWild: tile.isWild,
+    wildValue: tile.isWild ? tile.wildValue : null,
+    fromRackIdx: state.selectedRackIdx
+  });
+  state.selectedRackIdx = null;
+  setMessage('');
+  renderGame();
+}
+
+document.getElementById('clearMoveBtn').onclick = () => {
+  state.pendingTiles = [];
+  state.selectedRackIdx = null;
+  setMessage('');
+  renderGame();
+};
+
+function setMessage(msg){
+  document.getElementById('messageBar').textContent = msg;
+}
+function setFoundEquations(text){
+  document.getElementById('foundEquations').textContent = text;
+}
+
+/* ===================== EQUATION ENGINE ===================== */
+function getLineCells(r, c, dir){
+  const cellsMap = {};
+  Object.entries(state.board).forEach(([k,v]) => { cellsMap[k] = v.isWild ? v.wildValue : v.value; });
+  state.pendingTiles.forEach(t => { cellsMap[`${t.r},${t.c}`] = t.isWild ? t.wildValue : t.value; });
+
+  const getVal = (rr,cc) => cellsMap[`${rr},${cc}`];
+
+  let cells = [];
+  if (dir === 'row'){
+    let startC = c;
+    while (getVal(r, startC-1) !== undefined) startC--;
+    let endC = c;
+    while (getVal(r, endC+1) !== undefined) endC++;
+    for (let cc = startC; cc <= endC; cc++) cells.push({ r, c:cc, value: getVal(r,cc) });
+  } else {
+    let startR = r;
+    while (getVal(startR-1, c) !== undefined) startR--;
+    let endR = r;
+    while (getVal(endR+1, c) !== undefined) endR++;
+    for (let rr = startR; rr <= endR; rr++) cells.push({ r:rr, c, value: getVal(rr,c) });
+  }
+  return cells;
+}
+
+function numberFromCells(cellsSlice){
+  if (cellsSlice.length === 0) return null;
+  if (cellsSlice.length > 1 && cellsSlice[0].value === 0) return null;
+  let str = cellsSlice.map(x => x.value).join('');
+  return parseInt(str, 10);
+}
+
+function findEquationsInLine(cells, newKeySet){
+  const n = cells.length;
+  const results = [];
+  const seen = new Set();
+
+  function includesNew(startIdx, endIdx){
+    for (let i = startIdx; i <= endIdx; i++){
+      if (newKeySet.has(`${cells[i].r},${cells[i].c}`)) return true;
+    }
+    return false;
+  }
+
+  for (let i = 1; i < n; i++){
+    for (let j = i+1; j < n; j++){
+      const part1 = cells.slice(0, i);
+      const part2 = cells.slice(i, j);
+      const part3 = cells.slice(j, n);
+      if (!includesNew(0, n-1)) continue;
+      const a = numberFromCells(part1);
+      const b = numberFromCells(part2);
+      const res = numberFromCells(part3);
+      if (a === null || b === null || res === null) continue;
+      if (a <= 0 || b <= 0 || res <= 0) continue;
+
+      let eqText = null;
+      if (a + b === res) eqText = `${a} + ${b} = ${res}`;
+      else if (a - b === res) eqText = `${a} - ${b} = ${res}`;
+      else if (b - a === res) eqText = `${b} - ${a} = ${res}`;
+      else if (a * b === res) eqText = `${a} × ${b} = ${res}`;
+      else if (b !== 0 && a % b === 0 && a / b === res) eqText = `${a} ÷ ${b} = ${res}`;
+      else if (a !== 0 && b % a === 0 && b / a === res) eqText = `${b} ÷ ${a} = ${res}`;
+
+      if (eqText){
+        const slice = cells.slice(0, n);
+        const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
+        if (!seen.has(key)){
+          seen.add(key);
+          const points = slice.reduce((sum,x) => sum + x.value, 0);
+          results.push({ cells: slice, text: eqText, points });
+        }
+      }
+    }
+  }
+
+  for (let i = 1; i < n; i++){
+    const part1 = cells.slice(0, i);
+    const part2 = cells.slice(i, n);
+    const a = numberFromCells(part1);
+    const b = numberFromCells(part2);
+    if (a === null || b === null) continue;
+    if (a <= 0 || b <= 0) continue;
+    let eqText = null;
+    if (a*a === b) eqText = `${a}² = ${b}`;
+    else if (a*a*a === b) eqText = `${a}³ = ${b}`;
+    if (eqText){
+      const slice = cells.slice(0, n);
+      const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
+      if (!seen.has(key)){
+        seen.add(key);
+        const points = slice.reduce((sum,x) => sum + x.value, 0);
+        results.push({ cells: slice, text: eqText, points });
+      }
+    }
+  }
+
+  return results;
+}
+
+function computeAllEquationsForMove(){
+  if (state.pendingTiles.length === 0) return { valid:false, equations:[], reason:'Nepoložil jsi žádné kameny.' };
+
+  const newKeySet = new Set(state.pendingTiles.map(t => `${t.r},${t.c}`));
+
+  const firstR = state.pendingTiles[0].r, firstC = state.pendingTiles[0].c;
+  const allSameRow = state.pendingTiles.every(t => t.r === firstR);
+  const allSameCol = state.pendingTiles.every(t => t.c === firstC);
+  if (!allSameRow && !allSameCol){
+    return { valid:false, equations:[], reason:'Kameny musí být v jedné řadě nebo sloupci.' };
+  }
+
+  const boardHasTiles = Object.keys(state.board).length > 0;
+  if (boardHasTiles){
+    let touchesOld = false;
+    state.pendingTiles.forEach(t => {
+      const neighbors = [[t.r-1,t.c],[t.r+1,t.c],[t.r,t.c-1],[t.r,t.c+1]];
+      neighbors.forEach(([nr,nc]) => {
+        if (state.board[`${nr},${nc}`]) touchesOld = true;
+      });
+    });
+    if (!touchesOld){
+      return { valid:false, equations:[], reason:'Tah musí navazovat na existující kameny na desce.' };
+    }
+  } else {
+    const center = Math.floor(state.boardSize/2);
+    const touchesCenter = state.pendingTiles.some(t => t.r === center && t.c === center);
+    if (!touchesCenter){
+      return { valid:false, equations:[], reason:'První tah musí procházet středovým polem.' };
+    }
+  }
+
+  const linesChecked = new Set();
+  let allEquations = [];
+
+  state.pendingTiles.forEach(t => {
+    const rowKey = 'row_' + t.r;
+    if (!linesChecked.has(rowKey)){
+      linesChecked.add(rowKey);
+      const lineCells = getLineCells(t.r, t.c, 'row');
+      if (lineCells.length >= 2){
+        const eqs = findEquationsInLine(lineCells, newKeySet);
+        allEquations = allEquations.concat(eqs);
+      }
+    }
+    const colKey = 'col_' + t.c;
+    if (!linesChecked.has(colKey)){
+      linesChecked.add(colKey);
+      const lineCells = getLineCells(t.r, t.c, 'col');
+      if (lineCells.length >= 2){
+        const eqs = findEquationsInLine(lineCells, newKeySet);
+        allEquations = allEquations.concat(eqs);
+      }
+    }
+  });
+
+  const dedup = {};
+  allEquations.forEach(eq => {
+    const key = eq.cells.map(c=>`${c.r},${c.c}`).sort().join('|') + '#' + eq.text;
+    dedup[key] = eq;
+  });
+  allEquations = Object.values(dedup);
+
+  if (allEquations.length === 0){
+    return { valid:false, equations:[], reason:'Tah netvoří žádný platný matematický příklad.' };
+  }
+
+  return { valid:true, equations: allEquations };
+}
+
+/* ===================== CONFIRM MOVE ===================== */
+document.getElementById('confirmMoveBtn').onclick = () => {
+  const result = computeAllEquationsForMove();
+  if (!result.valid){
+    setMessage('❌ ' + result.reason);
+    return;
+  }
+
+  let totalPoints = 0;
+  const eqTexts = [];
+  result.equations.forEach(eq => {
+    let tileMultiplier = 1;
+    let eqMultiplier = 1;
+    eq.cells.forEach(cell => {
+      const key = `${cell.r},${cell.c}`;
+      const isNew = state.pendingTiles.find(t => t.r===cell.r && t.c===cell.c);
+      if (isNew){
+        const bonus = state.bonusMap[key];
+        if (bonus === 'k2') tileMultiplier *= 2;
+        if (bonus === 'k3') tileMultiplier *= 3;
+        if (bonus === 'p2') eqMultiplier *= 2;
+        if (bonus === 'p3') eqMultiplier *= 3;
+        if (bonus === 'start') eqMultiplier *= 2;
+      }
+    });
+    let base = eq.points;
+    base = base * tileMultiplier * eqMultiplier;
+    totalPoints += base;
+    eqTexts.push(eq.text + ' (' + base + ' b.)');
+  });
+
+  state.pendingTiles.forEach(t => {
+    state.board[`${t.r},${t.c}`] = {
+      value: t.isWild ? null : t.value,
+      isWild: t.isWild,
+      wildValue: t.isWild ? t.wildValue : null,
+      playerIdx: state.currentPlayer
+    };
+  });
+
+  const player = state.players[state.currentPlayer];
+  player.score += totalPoints;
+
+  const usedIdxs = state.pendingTiles.map(t => t.fromRackIdx).sort((a,b)=>b-a);
+  usedIdxs.forEach(idx => player.rack.splice(idx, 1));
+  const newTiles = drawTiles(state.pendingTiles.length, state.currentPlayer);
+  player.rack = player.rack.concat(newTiles);
+
+  state.history.push({ player: player.name, equations: eqTexts, points: totalPoints });
+  state.pendingTiles = [];
+  state.passStreak = 0;
+
+  setFoundEquations('✅ ' + eqTexts.join(' | ') + ' → +' + totalPoints + ' bodů!');
+  setMessage('');
+
+  checkEndGame();
+  if (!state.gameOver){
+    nextTurn();
+  } else {
+    showResults();
+  }
+};
+
+/* ===================== EXCHANGE / PASS ===================== */
+document.getElementById('exchangeBtn').onclick = () => {
+  const player = state.players[state.currentPlayer];
+  const input = prompt('Zadej čísla kamenů k výměně (pozice 1-' + player.rack.length + ', oddělené čárkou), max 5:');
+  if (!input) return;
+  const idxs = input.split(',').map(s => parseInt(s.trim())-1).filter(i => !isNaN(i) && i>=0 && i<player.rack.length);
+  if (idxs.length === 0 || idxs.length > 5) { setMessage('Neplatný výběr pro výměnu.'); return; }
+  const uniqueIdxs = [...new Set(idxs)].sort((a,b)=>b-a);
+  uniqueIdxs.forEach(idx => {
+    const tile = player.rack[idx];
+    state.bag.unshift(tile.isWild ? 0 : tile.value);
+    player.rack.splice(idx, 1);
+  });
+  for (let i=state.bag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [state.bag[i],state.bag[j]]=[state.bag[j],state.bag[i]]; }
+  const newTiles = drawTiles(uniqueIdxs.length, state.currentPlayer);
+  player.rack = player.rack.concat(newTiles);
+  state.passStreak = 0;
+  setMessage('Kameny vyměněny.');
+  nextTurn();
+};
+
+document.getElementById('passBtn').onclick = () => {
+  state.passStreak++;
+  state.pendingTiles = [];
+  setMessage(state.players[state.currentPlayer].name + ' vynechal/a tah.');
+  checkEndGameOnAllPass();
+  nextTurn();
+};
+
+function checkEndGame(){
+  const player = state.players[state.currentPlayer];
+  if (state.bag.length === 0 && player.rack.length === 0){
+    state.gameOver = true;
+    state.players.forEach((p,idx) => {
+      if (idx !== state.currentPlayer){
+        const penalty = p.rack.reduce((s,t)=> s + (t.isWild ? (t.wildValue||0) : t.value), 0);
+        p.score -= penalty;
+        player.score += penalty;
+      }
+    });
+  }
+}
+function checkEndGameOnAllPass(){
+  if (state.bag.length === 0 && state.passStreak >= state.players.length){
+    state.gameOver = true;
+    state.players.forEach(p => {
+      const penalty = p.rack.reduce((s,t)=> s + (t.isWild ? (t.wildValue||0) : t.value), 0);
+      p.score -= penalty;
+    });
+  }
+}
+
+function nextTurn(){
+  state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+  state.selectedRackIdx = null;
+  renderGame();
+  resetTimer();
+  if (state.gameOver) showResults();
+}
+
+/* ===================== TIMER ===================== */
+function startTimer(){
+  resetTimer();
+}
+function resetTimer(){
+  clearInterval(state.timerInterval);
+  if (state.timeLimit === 0){
+    document.getElementById('timerBarWrap').style.display = 'none';
+    document.getElementById('timerText').textContent = '';
+    return;
+  }
+  document.getElementById('timerBarWrap').style.display = 'block';
+  state.timeLeft = state.timeLimit;
+  updateTimerUI();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if (state.timeLeft <= 0){
+      clearInterval(state.timerInterval);
+      state.pendingTiles = [];
+      state.passStreak++;
+      setMessage('⏰ Čas vypršel - tah se automaticky vynechává.');
+      checkEndGameOnAllPass();
+      nextTurn();
+    }
+  }, 1000);
+}
+function updateTimerUI(){
+  const pct = Math.max(0, (state.timeLeft / state.timeLimit) * 100);
+  const bar = document.getElementById('timerBar');
+  bar.style.width = pct + '%';
+  bar.classList.toggle('warning', state.timeLeft <= 10);
+  document.getElementById('timerText').textContent = state.timeLeft + ' s';
+}
+
+/* ===================== RESULTS ===================== */
+function showResults(){
+  clearInterval(state.timerInterval);
+  const sorted = [...state.players].sort((a,b) => b.score - a.score);
+  document.getElementById('winnerText').textContent = '🏆 Vítěz: ' + sorted[0].name + ' (' + sorted[0].score + ' bodů)';
+  const scoresEl = document.getElementById('finalScores');
+  scoresEl.innerHTML = sorted.map(p => `<div>${ANIMALS[p.avatarIdx].split(' ')[0]} ${p.name}: ${p.score} bodů</div>`).join('');
+  const historyEl = document.getElementById('historyLog');
+  historyEl.innerHTML = state.history.map(h => `<div class="entry"><b>${h.player}</b>: ${h.equations.join(', ')} (+${h.points})</div>`).join('');
+  showScreen('screen-results');
+}
+
+document.getElementById('newGameBtn').onclick = () => {
+  showScreen('screen-setup');
+};
+</script>
+</body>
+</html>
