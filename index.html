@@ -557,8 +557,11 @@ function findEquationsInLine(cells, newKeySet){
     if (a === null || b === null) continue;
     if (a <= 0 || b <= 0) continue;
     let eqText = null;
+        let eqText = null;
     if (a*a === b) eqText = `${a}² = ${b}`;
     else if (a*a*a === b) eqText = `${a}³ = ${b}`;
+    else if (b*b === a) eqText = `√${a} = ${b}`;
+    else if (b*b*b === a) eqText = `∛${a} = ${b}`;
     if (eqText){
       const slice = cells.slice(0, n);
       const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
