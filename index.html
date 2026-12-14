@@ -390,19 +390,156 @@ function renderRack(){
   });
 }
 
-/* ===================== TILE / CELL INTERACTION ===================== */
-function onTileClick(idx){
+/* ===================== DRAG & DROP SYSTEM ===================== */
+function startDrag(e, data){
   if (state.gameOver) return;
-  state.selectedRackIdx = (state.selectedRackIdx === idx) ? null : idx;
-  renderRack();
+  e.preventDefault();
+
+  state.dragData = data;
+  state.dragMoved = false;
+  state.dragStartX = e.clientX;
+  state.dragStartY = e.clientY;
+  state.dragRemovedTile = null;
+
+  if (data.type === 'board'){
+    state.dragRemovedTile = state.pendingTiles[data.pendingIndex];
+    state.pendingTiles.splice(data.pendingIndex, 1);
+  }
+
+  const ghost = document.createElement('div');
+  ghost.id = 'dragGhost';
+  ghost.textContent = data.isWild ? (data.wildValue !== null && data.wildValue !== undefined ? data.wildValue : '★') : data.value;
+  document.body.appendChild(ghost);
+  state.dragGhostEl = ghost;
+  positionGhost(e.clientX, e.clientY);
+
+  renderGame();
+
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragEnd);
 }
 
-function onCellClick(r, c){
-  if (state.gameOver) return;
-  if (state.selectedRackIdx === null){
-    setMessage('Nejdřív vyber kámen ze zásobníku dole.');
+function positionGhost(x, y){
+  if (!state.dragGhostEl) return;
+  state.dragGhostEl.style.left = (x - 23) + 'px';
+  state.dragGhostEl.style.top = (y - 23) + 'px';
+}
+
+function onDragMove(e){
+  const dx = Math.abs(e.clientX - state.dragStartX);
+  const dy = Math.abs(e.clientY - state.dragStartY);
+  if (dx > 5 || dy > 5) state.dragMoved = true;
+  positionGhost(e.clientX, e.clientY);
+
+  document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const cellEl = el ? el.closest('.cell') : null;
+  if (cellEl && cellEl.classList.contains('empty-slot')){
+    cellEl.classList.add('drop-target');
+  }
+}
+
+function onDragEnd(e){
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  if (state.dragGhostEl){ state.dragGhostEl.remove(); state.dragGhostEl = null; }
+  document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+
+  const data = state.dragData;
+  state.dragData = null;
+  if (!data){ renderGame(); return; }
+
+  if (data.type === 'board' && !state.dragMoved){
+    state.dragRemovedTile = null;
+    setMessage('Kámen vrácen do zásobníku.');
+    renderGame();
     return;
   }
+
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const cellEl = el ? el.closest('.cell') : null;
+
+  if (!cellEl || cellEl.dataset.r === undefined){
+    if (data.type === 'board'){
+      state.dragRemovedTile = null;
+      setMessage('Kámen vrácen do zásobníku.');
+    }
+    renderGame();
+    return;
+  }
+
+  const r = parseInt(cellEl.dataset.r), c = parseInt(cellEl.dataset.c);
+  const ok = tryPlaceTile(r, c, data);
+  if (!ok && data.type === 'board'){
+    state.dragRemovedTile = null;
+    setMessage('Neplatné umístění - kámen vrácen do zásobníku.');
+  }
+  renderGame();
+}
+
+function tryPlaceTile(r, c, data){
+  const key = `${r},${c}`;
+  if (state.board[key] || state.pendingTiles.find(t => t.r === r && t.c === c)){
+    setMessage('Toto pole je už obsazené.');
+    return false;
+  }
+
+  if (state.pendingTiles.length > 0){
+    const firstR = state.pendingTiles[0].r, firstC = state.pendingTiles[0].c;
+    if (state.pendingTiles.length === 1){
+      if (r !== firstR && c !== firstC){
+        setMessage('Kámen musí být ve stejné řadě nebo sloupci jako předchozí.');
+        return false;
+      }
+    } else {
+      const allSameRow = state.pendingTiles.every(t => t.r === firstR);
+      const allSameCol = state.pendingTiles.every(t => t.c === firstC);
+      if (allSameRow && !allSameCol && r !== firstR){
+        setMessage('Všechny kameny v tahu musí být ve stejné řadě.');
+        return false;
+      }
+      if (allSameCol && !allSameRow && c !== firstC){
+        setMessage('Všechny kameny v tahu musí být ve stejném sloupci.');
+        return false;
+      }
+    }
+  }
+
+  const boardIsEmpty = Object.keys(state.board).length === 0;
+  if (boardIsEmpty && state.pendingTiles.length === 0){
+    const center = Math.floor(state.boardSize/2);
+    if (!(r === center && c === center)){
+      setMessage('První kámen musí jít přesně na středové pole ★.');
+      return false;
+    }
+  }
+
+  if (data.type === 'rack'){
+    const player = state.players[state.currentPlayer];
+    const tile = player.rack[data.rackIdx];
+    if (!tile) return false;
+    if (tile.isWild && (tile.wildValue === null || tile.wildValue === undefined)){
+      setMessage('Nejdřív dvojklikem na žolíka v zásobníku nastav, jakou číslici představuje.');
+      return false;
+    }
+    state.pendingTiles.push({
+      r, c,
+      value: tile.isWild ? tile.wildValue : tile.value,
+      isWild: tile.isWild,
+      wildValue: tile.isWild ? tile.wildValue : null,
+      fromRackIdx: data.rackIdx
+    });
+  } else if (data.type === 'board'){
+    const t = state.dragRemovedTile;
+    if (!t) return false;
+    state.pendingTiles.push({ ...t, r, c });
+    state.dragRemovedTile = null;
+  }
+
+  setMessage('');
+  return true;
+}
+
   const player = state.players[state.currentPlayer];
   const tile = player.rack[state.selectedRackIdx];
   if (!tile) return;
