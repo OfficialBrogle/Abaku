@@ -518,63 +518,74 @@ function findEquationsInLine(cells, newKeySet){
     return false;
   }
 
-  for (let i = 1; i < n; i++){
-    for (let j = i+1; j < n; j++){
-      const part1 = cells.slice(0, i);
-      const part2 = cells.slice(i, j);
-      const part3 = cells.slice(j, n);
-      if (!includesNew(0, n-1)) continue;
-      const a = numberFromCells(part1);
-      const b = numberFromCells(part2);
-      const res = numberFromCells(part3);
-      if (a === null || b === null || res === null) continue;
-      if (a <= 0 || b <= 0 || res <= 0) continue;
+  // Projdeme VŠECHNY souvislé podúseky řady (ne jen celou řadu najednou)
+  for (let start = 0; start < n; start++){
+    for (let end = start + 1; end < n; end++){
+      if (!includesNew(start, end)) continue;
 
-      let eqText = null;
-      if (a + b === res) eqText = `${a} + ${b} = ${res}`;
-      else if (a - b === res) eqText = `${a} - ${b} = ${res}`;
-      else if (b - a === res) eqText = `${b} - ${a} = ${res}`;
-      else if (a * b === res) eqText = `${a} × ${b} = ${res}`;
-      else if (b !== 0 && a % b === 0 && a / b === res) eqText = `${a} ÷ ${b} = ${res}`;
-      else if (a !== 0 && b % a === 0 && b / a === res) eqText = `${b} ÷ ${a} = ${res}`;
+      // --- Aritmetické operace: rozdělení úseku na 3 části (a, b, výsledek) ---
+      for (let i = start + 1; i <= end; i++){
+        for (let j = i + 1; j <= end; j++){
+          const part1 = cells.slice(start, i);
+          const part2 = cells.slice(i, j);
+          const part3 = cells.slice(j, end + 1);
+          const a = numberFromCells(part1);
+          const b = numberFromCells(part2);
+          const res = numberFromCells(part3);
+          if (a === null || b === null || res === null) continue;
+          if (a <= 0 || b <= 0 || res <= 0) continue;
 
-      if (eqText){
-        const slice = cells.slice(0, n);
-        const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
-        if (!seen.has(key)){
-          seen.add(key);
-          const points = slice.reduce((sum,x) => sum + x.value, 0);
-          results.push({ cells: slice, text: eqText, points });
+          let eqText = null;
+          if (a + b === res) eqText = `${a} + ${b} = ${res}`;
+          else if (a - b === res) eqText = `${a} - ${b} = ${res}`;
+          else if (b - a === res) eqText = `${b} - ${a} = ${res}`;
+          else if (a * b === res) eqText = `${a} × ${b} = ${res}`;
+          else if (b !== 0 && a % b === 0 && a / b === res) eqText = `${a} ÷ ${b} = ${res}`;
+          else if (a !== 0 && b % a === 0 && b / a === res) eqText = `${b} ÷ ${a} = ${res}`;
+
+          if (eqText){
+            const slice = cells.slice(start, end + 1);
+            const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
+            if (!seen.has(key)){
+              seen.add(key);
+              const points = slice.reduce((sum,x) => sum + x.value, 0);
+              results.push({ cells: slice, text: eqText, points });
+            }
+          }
         }
       }
-    }
-  }
 
-  for (let i = 1; i < n; i++){
-    const part1 = cells.slice(0, i);
-    const part2 = cells.slice(i, n);
-    const a = numberFromCells(part1);
-    const b = numberFromCells(part2);
-    if (a === null || b === null) continue;
-    if (a <= 0 || b <= 0) continue;
-    let eqText = null;
-    if (a*a === b) eqText = `${a}² = ${b}`;
-    else if (a*a*a === b) eqText = `${a}³ = ${b}`;
-    else if (b*b === a) eqText = `√${a} = ${b}`;
-    else if (b*b*b === a) eqText = `∛${a} = ${b}`;
-    if (eqText){
-      const slice = cells.slice(0, n);
-      const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
-      if (!seen.has(key)){
-        seen.add(key);
-        const points = slice.reduce((sum,x) => sum + x.value, 0);
-        results.push({ cells: slice, text: eqText, points });
+      // --- Mocniny a odmocniny: rozdělení úseku na 2 části ---
+      for (let i = start + 1; i <= end; i++){
+        const part1 = cells.slice(start, i);
+        const part2 = cells.slice(i, end + 1);
+        const a = numberFromCells(part1);
+        const b = numberFromCells(part2);
+        if (a === null || b === null) continue;
+        if (a <= 0 || b <= 0) continue;
+
+        let eqText = null;
+        if (a*a === b) eqText = `${a}² = ${b}`;
+        else if (a*a*a === b) eqText = `${a}³ = ${b}`;
+        else if (b*b === a) eqText = `√${a} = ${b}`;
+        else if (b*b*b === a) eqText = `∛${a} = ${b}`;
+
+        if (eqText){
+          const slice = cells.slice(start, end + 1);
+          const key = slice.map(x=>`${x.r},${x.c}`).join('|') + '#' + eqText;
+          if (!seen.has(key)){
+            seen.add(key);
+            const points = slice.reduce((sum,x) => sum + x.value, 0);
+            results.push({ cells: slice, text: eqText, points });
+          }
+        }
       }
     }
   }
 
   return results;
 }
+
 
 function computeAllEquationsForMove(){
   if (state.pendingTiles.length === 0) return { valid:false, equations:[], reason:'Nepoložil jsi žádné kameny.' };
