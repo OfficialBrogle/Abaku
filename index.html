@@ -547,69 +547,6 @@ function tryPlaceTile(r, c, data){
   return true;
 }
 
-  const player = state.players[state.currentPlayer];
-  const tile = player.rack[state.selectedRackIdx];
-  if (!tile) return;
-  if (tile.isWild && (tile.wildValue === null || tile.wildValue === undefined)){
-    setMessage('Nejdřív dvojklikem na žolíka nastav, jakou číslici představuje.');
-    return;
-  }
-
-    if (state.pendingTiles.length > 0){
-    const firstR = state.pendingTiles[0].r, firstC = state.pendingTiles[0].c;
-    if (state.pendingTiles.length === 1){
-      // Druhý kámen určuje směr: musí sdílet buď řádek, nebo sloupec s prvním
-      if (r !== firstR && c !== firstC){
-        setMessage('Druhý kámen musí být ve stejné řadě nebo sloupci jako první.');
-        return;
-      }
-    } else {
-      const allSameRow = state.pendingTiles.every(t => t.r === firstR);
-      const allSameCol = state.pendingTiles.every(t => t.c === firstC);
-      if (allSameRow && !allSameCol && r !== firstR){
-        setMessage('Všechny kameny v tahu musí být ve stejné řadě.');
-        return;
-      }
-      if (allSameCol && !allSameRow && c !== firstC){
-        setMessage('Všechny kameny v tahu musí být ve stejném sloupci.');
-        return;
-      }
-    }
-  }
-
-
-    const key = `${r},${c}`;
-  if (state.board[key] || state.pendingTiles.find(t => t.r === r && t.c === c)){
-    setMessage('Toto pole je už obsazené.');
-    return;
-  }
-
-  const boardIsEmpty = Object.keys(state.board).length === 0;
-  if (boardIsEmpty){
-    const center = Math.floor(state.boardSize/2);
-    const willTouchCenter = (r === center && c === center) ||
-      state.pendingTiles.some(t => t.r === center && t.c === center);
-    // Povol pokládání, pokud ANY z kamenů (starých i tohoto nového) sedí na středu,
-    // nebo pokud tenhle kámen sousedí s již položeným pending kamenem, co na střed sedí.
-    if (!willTouchCenter && state.pendingTiles.length === 0){
-      setMessage('První kámen musí jít přesně na středové pole ★.');
-      return;
-    }
-  }
-
-
-  state.pendingTiles.push({
-    r, c,
-    value: tile.isWild ? tile.wildValue : tile.value,
-    isWild: tile.isWild,
-    wildValue: tile.isWild ? tile.wildValue : null,
-    fromRackIdx: state.selectedRackIdx
-  });
-  state.selectedRackIdx = null;
-  setMessage('');
-  renderGame();
-}
-
 document.getElementById('clearMoveBtn').onclick = () => {
   state.pendingTiles = [];
   state.selectedRackIdx = null;
