@@ -335,36 +335,6 @@ function renderScoreboard(){
   });
 }
 
-function renderRack(){
-  const rack = document.getElementById('rack');
-  rack.innerHTML = '';
-  const player = state.players[state.currentPlayer];
-  player.rack.forEach((tile, idx) => {
-    if (state.pendingTiles.find(t => t.fromRackIdx === idx)) return;
-    const el = document.createElement('div');
-    el.className = 'tile' + (tile.isWild ? ' wild' : '');
-    el.textContent = tile.isWild ? (tile.wildValue !== null ? tile.wildValue : '★') : tile.value;
-    el.addEventListener('pointerdown', (e) => {
-      startDrag(e, {
-        type:'rack', rackIdx: idx,
-        value: tile.isWild ? tile.wildValue : tile.value,
-        isWild: tile.isWild, wildValue: tile.wildValue
-      });
-    });
-    if (tile.isWild){
-      el.ondblclick = () => {
-        const val = prompt('Jakou číslici (0-9) představuje žolík?');
-        const num = parseInt(val);
-        if (!isNaN(num) && num >= 0 && num <= 9){
-          tile.wildValue = num;
-          renderRack();
-        }
-      };
-    }
-    rack.appendChild(el);
-  });
-}
-
 
 function renderRack(){
   const rack = document.getElementById('rack');
