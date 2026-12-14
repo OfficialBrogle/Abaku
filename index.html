@@ -396,19 +396,28 @@ function onCellClick(r, c){
     return;
   }
 
-  if (state.pendingTiles.length > 0){
+    if (state.pendingTiles.length > 0){
     const firstR = state.pendingTiles[0].r, firstC = state.pendingTiles[0].c;
-    const allSameRow = state.pendingTiles.every(t => t.r === firstR);
-    const allSameCol = state.pendingTiles.every(t => t.c === firstC);
-    if (allSameRow && r !== firstR){
-      setMessage('Všechny kameny v tahu musí být ve stejné řadě nebo sloupci.');
-      return;
-    }
-    if (allSameCol && c !== firstC && !allSameRow){
-      setMessage('Všechny kameny v tahu musí být ve stejné řadě nebo sloupci.');
-      return;
+    if (state.pendingTiles.length === 1){
+      // Druhý kámen určuje směr: musí sdílet buď řádek, nebo sloupec s prvním
+      if (r !== firstR && c !== firstC){
+        setMessage('Druhý kámen musí být ve stejné řadě nebo sloupci jako první.');
+        return;
+      }
+    } else {
+      const allSameRow = state.pendingTiles.every(t => t.r === firstR);
+      const allSameCol = state.pendingTiles.every(t => t.c === firstC);
+      if (allSameRow && !allSameCol && r !== firstR){
+        setMessage('Všechny kameny v tahu musí být ve stejné řadě.');
+        return;
+      }
+      if (allSameCol && !allSameRow && c !== firstC){
+        setMessage('Všechny kameny v tahu musí být ve stejném sloupci.');
+        return;
+      }
     }
   }
+
 
   const key = `${r},${c}`;
   if (state.board[key] || state.pendingTiles.find(t => t.r === r && t.c === c)){
