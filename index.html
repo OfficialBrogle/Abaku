@@ -1024,6 +1024,7 @@ function updateTimerUI(){
 /* ===================== RESULTS ===================== */
 function showResults(){
   clearInterval(state.timerInterval);
+  state.players.forEach(p => saveStatsForPlayer(p.name, p.score));
   const sorted = [...state.players].sort((a,b) => b.score - a.score);
   document.getElementById('winnerText').textContent = '🏆 Vítěz: ' + sorted[0].name + ' (' + sorted[0].score + ' bodů)';
   const scoresEl = document.getElementById('finalScores');
