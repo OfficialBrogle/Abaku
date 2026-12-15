@@ -384,16 +384,20 @@
     0%, 100% { transform: translateY(0px) rotate(var(--tile-rot, 0deg)); }
     50% { transform: translateY(-6px) rotate(var(--tile-rot, 0deg)); }
   }
-   #bgTiles {
+    #bgTiles {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
   }
 
+  .bg-tile {
+    position: absolute;
+    width: 40px; height: 40px;
     background: linear-gradient(160deg, #EBDCB8, #D9C49A);
     border: 2px solid #B89A6A;
     border-radius: 7px;
+
     display: flex; align-items: center; justify-content: center;
     font-family: 'Playfair Display', serif;
     font-weight: 800; font-size: 1.2rem;
