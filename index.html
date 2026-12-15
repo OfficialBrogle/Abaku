@@ -65,9 +65,37 @@
   #messageBar { text-align:center; font-weight:700; min-height:24px; color:#D20014; margin-bottom:6px; }
   #foundEquations { text-align:center; font-size:0.9rem; color:#208684; font-weight:700; min-height:20px; }
 
-  .avatarPicker { display:flex; gap:10px; flex-wrap:wrap; }
-  .avatar-chip { font-size:2rem; padding:8px; border-radius:12px; background:#F0F4FF; cursor:pointer; }
+    .container { max-width:900px; margin:0 auto; }
+
+  .app-header { text-align:center; padding:20px 10px 8px; }
+  .app-icon { font-size:2.8rem; }
+  .app-header h1 { margin:4px 0 2px; font-size:2.4rem; }
+  .app-header .subtitle { color:#888; font-size:0.95rem; margin:0; font-weight:600; }
+
+  .players-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+  @media (max-width:640px){ .players-row { grid-template-columns:1fr; } }
+
+  .player-card { background:#fff; border-radius:20px; padding:18px; box-shadow:0 4px 0 rgba(0,0,0,0.07); }
+  .field-label { font-size:0.8rem; color:#888; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; }
+  .player-card input[type=text] { margin-top:4px; margin-bottom:14px; font-size:1.05rem; border-radius:14px; }
+
+  .animal-rank { background:#FFF4E0; border-radius:16px; padding:14px; text-align:center; }
+  .animal-emoji-big { font-size:2.6rem; line-height:1; }
+  .animal-current-name { font-weight:800; color:#3A3A3A; margin-top:2px; }
+  .animal-level-info { font-size:0.8rem; color:#888; margin-top:2px; }
+  .progress-wrap { background:#F0F4FF; border-radius:999px; height:8px; overflow:hidden; margin:10px 0 6px; }
+  .progress-fill { background:#208684; height:100%; transition:width .3s; }
+  .animal-next-info { font-size:0.78rem; color:#208684; font-weight:700; }
+  .manual-toggle { background:none; border:none; color:#888; font-size:0.78rem; text-decoration:underline; cursor:pointer; margin-top:10px; padding:0; }
+
+  .avatar-grid { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:10px; max-height:140px; overflow-y:auto; }
+  .avatar-chip { font-size:1.4rem; padding:6px; border-radius:10px; background:#F0F4FF; cursor:pointer; }
   .avatar-chip.selected { background:#DFF9F7; outline:2px solid #208684; }
+
+  .start-section { text-align:center; padding:10px 0 24px; }
+  .start-section .main { background:#208684; box-shadow:0 6px 0 #16605F; width:auto; padding:14px 48px; }
+  .hint-text { color:#aaa; font-size:0.82rem; margin-top:10px; }
+
 
   .wordlog { max-height:160px; overflow-y:auto; font-size:0.85rem; }
   .wordlog .entry { padding:4px 0; border-bottom:1px solid #F0F4FF; }
@@ -78,25 +106,33 @@
 
   <!-- SETUP -->
   <div id="screen-setup" class="screen active">
-    <h1>🔢 Abaku</h1>
+    <div class="container">
+      <header class="app-header">
+        <div class="app-icon">🔢</div>
+        <h1>Abaku</h1>
+        <p class="subtitle">Matematický souboj • Hot-seat duel pro 2 hráče</p>
+      </header>
 
-    <div class="card">
-      <h3>Hráč 1 - jméno</h3>
-      <input type="text" id="p1name" placeholder="Jméno hráče 1" value="Hráč 1">
-      <h3 style="margin-top:10px;">Avatar hráče 1</h3>
-      <div class="avatarPicker" id="p1avatars"></div>
+      <div class="players-row">
+        <div class="player-card">
+          <div class="field-label">Hráč 1</div>
+          <input type="text" id="p1name" placeholder="Zadej jméno…" value="Hráč 1">
+          <div class="animal-rank" id="animalRank1"></div>
+        </div>
+        <div class="player-card">
+          <div class="field-label">Hráč 2</div>
+          <input type="text" id="p2name" placeholder="Zadej jméno…" value="Hráč 2">
+          <div class="animal-rank" id="animalRank2"></div>
+        </div>
+      </div>
+
+      <div class="start-section">
+        <button class="main" id="startGameBtn">▶️ Spustit hru</button>
+        <p class="hint-text">Hot-seat verze: hráči se u jednoho zařízení střídají.</p>
+      </div>
     </div>
-
-    <div class="card">
-      <h3>Hráč 2 - jméno</h3>
-      <input type="text" id="p2name" placeholder="Jméno hráče 2" value="Hráč 2">
-      <h3 style="margin-top:10px;">Avatar hráče 2</h3>
-      <div class="avatarPicker" id="p2avatars"></div>
-    </div>
-
-    <button class="main" id="startGameBtn" style="width:100%;">▶️ Spustit hru</button>
-    <p style="text-align:center;color:#888;font-size:0.85rem;">Hot-seat verze: hráči se u jednoho zařízení střídají.</p>
   </div>
+
 
   <!-- GAME -->
   <div id="screen-game" class="screen">
