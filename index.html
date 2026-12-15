@@ -336,12 +336,15 @@ function initBgTiles(){
     tile.textContent = numbers[i];
     tile.style.top = pos.top;
     tile.style.left = pos.left;
+    const rot = (Math.random() * 16 - 8).toFixed(1);
+    tile.style.setProperty('--tile-rot', rot + 'deg');
     tile.style.animationDuration = (4 + i * 0.7) + 's';
     tile.style.animationDelay = (i * 0.5) + 's';
     container.appendChild(tile);
   });
 }
 initBgTiles();
+
 
 
 /* ===================== STATE ===================== */
