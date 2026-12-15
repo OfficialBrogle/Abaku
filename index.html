@@ -181,21 +181,6 @@ function showScreen(id){
   document.getElementById(id).classList.add('active');
 }
 
-document.querySelectorAll('#tileCountGroup .pill').forEach(p=>{
-  p.onclick = () => {
-    document.querySelectorAll('#tileCountGroup .pill').forEach(x=>x.classList.remove('selected'));
-    p.classList.add('selected');
-    state.tileCount = parseInt(p.dataset.n);
-  };
-});
-document.querySelectorAll('#timeGroup .pill').forEach(p=>{
-  p.onclick = () => {
-    document.querySelectorAll('#timeGroup .pill').forEach(x=>x.classList.remove('selected'));
-    p.classList.add('selected');
-    state.timeLimit = parseInt(p.dataset.s);
-  };
-});
-
 function initAvatarPickers(){
   const makeEl = (container, idx) => {
     container.innerHTML = '';
