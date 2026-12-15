@@ -423,10 +423,29 @@
     font-family: 'Playfair Display', serif;
   }
   .setup-header h1 {
-    margin: 10px 0 2px; font-size: 2.4rem; font-weight: 800;
-    font-family: 'Playfair Display', serif; color: #6B1E23;
-    text-shadow: 1px 1px 0 rgba(255,255,255,0.35);
+    margin: 12px 0 4px;
+    font-size: 2.9rem;
+    font-weight: 900;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.01em;
+
+    /* vínová výplň s jemným vertikálním gradientem */
+    background: linear-gradient(180deg, #7A1C20 0%, #601418 55%, #521014 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+
+    /* zlatavě béžový obrys kolem písmen */
+    -webkit-text-stroke: 1.4px #EED7B0;
+
+    /* jemný reliéfní stín – hloubka pod obrysem */
+    filter:
+      drop-shadow(0 1px 0 #F5E6C8)
+      drop-shadow(0 2px 2px rgba(59, 18, 20, 0.35));
   }
+
   .setup-header .subtitle {
     display: flex; align-items: center; justify-content: center; gap: 10px;
     color: #8A5A2B; font-size: 0.74rem; margin: 6px 0 0; font-weight: 700;
