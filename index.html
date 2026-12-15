@@ -302,6 +302,33 @@ const ANIMALS = ["🦟 Blecha","🐜 Mravenec","🐝 Včela","🪱 Žížala","�
 const BOARD_SIZES = { 50:9, 73:11, 110:13, 121:15 };
 const WILD_THRESHOLDS = { 50:3, 73:4, 110:7, 121:8 };
 const RACK_SIZE = 7;
+  
+/* ===================== BACKGROUND FLOATING TILES ===================== */
+function initBgTiles(){
+  const container = document.getElementById('bgTiles');
+  if (!container) return;
+  const numbers = [7, 3, 9, 1, 5, 8];
+  const positions = [
+    { top:'8%', left:'6%' },
+    { top:'18%', left:'88%' },
+    { top:'55%', left:'4%' },
+    { top:'70%', left:'90%' },
+    { top:'85%', left:'15%' },
+    { top:'40%', left:'94%' }
+  ];
+  positions.forEach((pos, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'bg-tile';
+    tile.textContent = numbers[i];
+    tile.style.top = pos.top;
+    tile.style.left = pos.left;
+    tile.style.animationDuration = (4 + i * 0.7) + 's';
+    tile.style.animationDelay = (i * 0.5) + 's';
+    container.appendChild(tile);
+  });
+}
+initBgTiles();
+
 
 /* ===================== STATE ===================== */
 let state = {
