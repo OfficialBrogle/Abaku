@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Abaku</title>
 <style>
+    .title-banner {
+    width:100%;
+    height:180px;
+    background-image:url("Gemini_Generated_Image_ulkfqbulkfqbulkf.jpeg");
+    background-size:cover;
+    background-position:center 15%;
+    border-radius:12px;
+    border:3px double #8A5A2B;
+    box-shadow:inset 0 0 0 4px #F5EFDD, 0 3px 8px rgba(0,0,0,0.25);
+    margin-bottom:20px;
+  }
   @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap');
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; font-family:'Plus Jakarta Sans','Inter',sans-serif; }
   body { margin:0; background:#F6F4EF; color:#1E3A3A; overflow-x:hidden; }
@@ -72,16 +83,11 @@
   .wordlog .entry { padding:4px 0; border-bottom:1px solid #F0F4FF; }
 
   /* ===================== SETUP SCREEN - VINTAGE BOARD GAME STYLE ===================== */
-     #screen-setup {
+      #screen-setup {
     position:relative;
     overflow:hidden;
-    background-image:url("Gemini_Generated_Image_ulkfqbulkfqbulkf.jpeg");
-    background-size:cover;
-    background-position:top center;
-    background-repeat:no-repeat;
-    min-height:100vh;
+    background:linear-gradient(160deg, #4A2F1C 0%, #2E1B10 100%);
   }
-
 
   @keyframes floatTile {
     0%, 100% { transform:translateY(0px) rotate(var(--tile-rot, 0deg)); }
