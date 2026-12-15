@@ -433,11 +433,12 @@
     content: ""; flex: 0 0 48px; height: 1px; background: #C9A15E;
   }
 
-  .players-row {
-    position: relative; z-index: 3;
+    .players-row {
+    position: relative; z-index: 10;
     display: grid; grid-template-columns: 1fr 1fr;
     gap: 20px; margin: 0 0 20px;
   }
+
   @media (max-width: 640px) {
     .players-row { grid-template-columns: 1fr; }
     .vs-badge { display: none; }
@@ -493,12 +494,15 @@
   .avatar-chip { font-size: 1.4rem; padding: 6px; border-radius: 10px; background: #F5EFDD; border: 1px solid #D9C19A; cursor: pointer; }
   .avatar-chip.selected { background: #FFFDF6; border-color: #C9A15E; outline: none; }
 
-  .start-section { position: relative; z-index: 3; text-align: center; padding: 6px 0 2px; }
+    .start-section { position: relative; z-index: 10; text-align: center; padding: 6px 0 2px; }
   .start-section .main {
+    position: relative;
+    z-index: 10;
     background: linear-gradient(180deg, #2F6F6D, #1E3A3A);
     border-radius: 999px; padding: 14px 44px;
     box-shadow: 0 6px 14px rgba(30, 58, 58, 0.35);
   }
+
   .start-section .main:hover { background: linear-gradient(180deg, #36807E, #245050); }
     .hint-text { color: #6E583B; font-size: 0.78rem; margin-top: 10px; font-style: italic; }
   </style>
