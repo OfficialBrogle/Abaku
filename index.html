@@ -333,18 +333,21 @@
   }
 
   /* ===================== SETUP SCREEN - VINTAGE BOARD GAME STYLE ===================== */
-  #screen-setup {
+   #screen-setup {
     position: relative;
     overflow: hidden;
     min-height: 100vh;
     padding: 24px 16px;
-    display: flex;
     align-items: center;
     justify-content: center;
     background:
       repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0 2px, transparent 2px 9px),
       linear-gradient(170deg, #5A3A21 0%, #3A2413 100%);
   }
+  #screen-setup.active {
+    display: flex;
+  }
+
 
   .board-frame {
     position: relative;
