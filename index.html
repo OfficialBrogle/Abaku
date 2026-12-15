@@ -334,6 +334,17 @@ function renderScoreboard(){
     el.appendChild(chip);
   });
 }
+
+  function renderScoreboard(){
+  const el = document.getElementById('scoreBoard');
+  el.innerHTML = '';
+  state.players.forEach((p, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'score-chip' + (idx === state.currentPlayer ? ' active' : '');
+    chip.textContent = ANIMALS[p.avatarIdx].split(' ')[0] + ' ' + p.name + ': ' + p.score;
+    el.appendChild(chip);
+  });
+}
   
   function renderBoard(){
   const board = document.getElementById('board');
@@ -411,6 +422,9 @@ function renderRack(){
     rack.appendChild(el);
   });
 }
+
+
+
 
 
 /* ===================== DRAG & DROP SYSTEM ===================== */
