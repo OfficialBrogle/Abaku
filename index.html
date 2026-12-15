@@ -71,12 +71,17 @@
   #messageBar { text-align:center; font-weight:700; min-height:24px; color:#D20014; margin-bottom:6px; }
   #foundEquations { text-align:center; font-size:0.9rem; color:#208684; font-weight:700; min-height:20px; }
 
-    .container { max-width:900px; margin:0 auto; }
+  .container { max-width:900px; margin:0 auto; }
 
-  .app-header { text-align:center; padding:20px 10px 8px; }
-  .app-icon { font-size:2.8rem; }
-  .app-header h1 { margin:4px 0 2px; font-size:2.4rem; }
-  .app-header .subtitle { color:#888; font-size:0.95rem; margin:0; font-weight:600; }
+  .app-header { text-align:center; padding:28px 10px 10px; }
+  .app-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:52px; height:52px; border-radius:12px;
+    background:#1E3A3A; color:#fff; font-size:1.6rem; font-weight:800;
+    font-family:'Plus Jakarta Sans','Inter',sans-serif;
+  }
+  .app-header h1 { margin:10px 0 2px; font-size:2.1rem; font-weight:800; color:#1E3A3A; letter-spacing:-0.01em; }
+  .app-header .subtitle { color:#8A8477; font-size:0.9rem; margin:0; font-weight:600; }
 
   .players-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
   @media (max-width:640px){ .players-row { grid-template-columns:1fr; } }
@@ -99,7 +104,7 @@
   .avatar-chip.selected { background:#DFF9F7; outline:2px solid #208684; }
 
   .start-section { text-align:center; padding:10px 0 24px; }
-  .start-section .main { background:#208684; box-shadow:0 6px 0 #16605F; width:auto; padding:14px 48px; }
+  .start-section .main { width:auto; }
   .hint-text { color:#aaa; font-size:0.82rem; margin-top:10px; }
 
 
