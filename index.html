@@ -771,8 +771,18 @@ function computeAllEquationsForMove(){
     return { valid:false, equations:[], reason:'Tah netvoří žádný platný matematický příklad.' };
   }
 
+  if (boardHasTiles){
+    const usesOldTile = allEquations.some(eq =>
+      eq.cells.some(cell => !!state.board[`${cell.r},${cell.c}`])
+    );
+    if (!usesOldTile){
+      return { valid:false, equations:[], reason:'Tah musí vytvořit alespoň jeden příklad, který využívá už položený kámen na desce (ne jen sousedit vedle něj).' };
+    }
+  }
+
   return { valid:true, equations: allEquations };
 }
+
 
 /* ===================== CONFIRM MOVE ===================== */
 document.getElementById('confirmMoveBtn').onclick = () => {
