@@ -459,39 +459,74 @@
   }
 
   .player-card {
-    background: rgba(255, 253, 246, 0.92);
-    border-radius: 14px; padding: 18px;
+    background: rgba(255, 253, 246, 0.95);
+    border-radius: 16px; padding: 18px 18px 20px;
     border: 2px solid #D9C19A;
     box-shadow: 0 4px 12px rgba(107, 30, 35, 0.12);
     position: relative;
   }
   .field-label {
-    font-size: 0.72rem; color: #8A5A2B; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 1.05rem; color: #6B1E23; font-weight: 800;
+    letter-spacing: 0.02em;
     font-family: 'Playfair Display', serif;
+    padding-bottom: 8px; margin-bottom: 12px;
+    border-bottom: 1px solid #E3D3AE;
   }
+  .name-field { position: relative; margin-bottom: 4px; }
   .player-card input[type=text] {
-    margin-top: 6px; margin-bottom: 10px; font-size: 1.05rem;
-    font-family: 'Playfair Display', serif;
-    border: none; border-bottom: 2px solid #D9C19A;
-    padding: 8px 4px; color: #4A2F1C; background: transparent;
+    width: 100%;
+    margin: 0;
+    font-size: 1rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    border: 1.5px solid #E3D3AE;
+    border-radius: 999px;
+    padding: 11px 40px 11px 18px;
+    color: #4A2F1C;
+    background: #FFFFFF;
+    box-shadow: inset 0 1px 2px rgba(107,70,40,0.06);
   }
-  .player-card input[type=text]:focus { border-bottom-color: #C9A15E; }
+  .player-card input[type=text]:focus {
+    outline: none;
+    border-color: #C9A15E;
+  }
+  .name-field::after {
+    content: "✏️";
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    opacity: 0.55;
+    pointer-events: none;
+  }
 
-  .animal-rank { border-top: 1px dashed #D9C19A; padding: 16px 0 4px; text-align: center; }
+  .animal-rank { border-top: 1px dashed #D9C19A; margin-top: 16px; padding: 16px 0 4px; text-align: center; }
   .animal-emoji-big {
-    font-size: 2rem; width: 64px; height: 64px;
+    font-size: 2rem; width: 68px; height: 68px;
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 8px; border-radius: 50%;
     background: #F5EFDD; border: 2px solid #8A5A2B;
     box-shadow: inset 0 0 0 3px #FFFDF6, 0 2px 6px rgba(0,0,0,0.12);
   }
-  .animal-current-name { font-weight: 700; color: #6B1E23; font-family: 'Playfair Display', serif; }
-  .animal-level-info { font-size: 0.74rem; color: #8A8477; margin-top: 2px; }
-  .progress-wrap { background: #EFE6D0; border-radius: 999px; height: 5px; overflow: hidden; margin: 10px 0 6px; }
-  .progress-fill { background: linear-gradient(90deg, #C9A15E, #8A5A2B); height: 100%; transition: width .3s; }
-  .animal-next-info { font-size: 0.74rem; color: #8A5A2B; font-weight: 700; }
-  .manual-toggle { background: none; border: none; color: #8A5A2B; font-size: 0.74rem; text-decoration: underline; cursor: pointer; margin-top: 10px; padding: 0; }
+  .animal-current-name { font-weight: 800; font-size: 1.1rem; color: #6B1E23; font-family: 'Playfair Display', serif; }
+  .animal-level-info { font-size: 0.76rem; color: #8A8477; margin-top: 3px; }
+
+  .progress-row {
+    display: flex; align-items: center; gap: 8px;
+    margin: 12px 0 6px;
+  }
+  .progress-wrap {
+    flex: 1;
+    background: #EFE6D0; border-radius: 999px;
+    height: 9px; overflow: hidden;
+    border: 1px solid #E3D3AE;
+  }
+  .progress-fill { background: linear-gradient(90deg, #E8C77A, #8A5A2B); height: 100%; transition: width .3s; }
+  .progress-pct { font-size: 0.72rem; font-weight: 800; color: #8A5A2B; min-width: 32px; text-align: right; }
+
+  .animal-next-info { font-size: 0.76rem; color: #8A5A2B; font-weight: 700; }
+  .manual-toggle { background: none; border: none; color: #8A5A2B; font-size: 0.74rem; text-decoration: underline; cursor: pointer; margin-top: 12px; padding: 0; }
+
 
   .avatar-grid { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; max-height: 140px; overflow-y: auto; }
   .avatar-chip { font-size: 1.4rem; padding: 6px; border-radius: 10px; background: #F5EFDD; border: 1px solid #D9C19A; cursor: pointer; }
@@ -535,15 +570,20 @@
           <div class="vs-badge">VS</div>
           <div class="player-card">
             <div class="field-label">Hráč 1</div>
-            <input type="text" id="p1name" placeholder="Zadej jméno…" value="Hráč 1">
+            <div class="name-field">
+              <input type="text" id="p1name" placeholder="Zadej jméno…" value="Hráč 1">
+            </div>
             <div class="animal-rank" id="animalRank1"></div>
           </div>
           <div class="player-card">
             <div class="field-label">Hráč 2</div>
-            <input type="text" id="p2name" placeholder="Zadej jméno…" value="Hráč 2">
+            <div class="name-field">
+              <input type="text" id="p2name" placeholder="Zadej jméno…" value="Hráč 2">
+            </div>
             <div class="animal-rank" id="animalRank2"></div>
           </div>
         </div>
+
 
         <div class="start-section">
           <button class="main" id="startGameBtn">▶️ Spustit hru</button>
@@ -723,8 +763,12 @@ function renderAnimalRank(idx){
     <div class="animal-emoji-big">${emoji}</div>
     <div class="animal-current-name">${animalName}</div>
     <div class="animal-level-info">Level ${autoLevel} • Ø skóre: ${Math.round(avg)} b.</div>
-    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
-  `;
+        <div class="progress-row">
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-pct">${Math.round(pct)}%</div>
+    </div>
+
+  ;
   if (nextAnimal){
     html += `<div class="animal-next-info">Chybí ${pointsNeeded} b. do: ${nextAnimal}</div>`;
   } else {
